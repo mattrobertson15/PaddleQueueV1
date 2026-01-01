@@ -554,7 +554,7 @@ export default function EventForm() {
               )}
             </div>
             <div className="flex gap-2">
-              <Button type="button" variant="secondary" onClick={() => navigate('/')}>
+              <Button type="button" variant="secondary" onClick={() => navigate('/admin-dashboard')}>
                 Back
               </Button>
               <Button type="submit">
