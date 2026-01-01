@@ -237,18 +237,38 @@ export async function getEventRoster(eventId: string): Promise<EventRosterMember
       id,
       user_display_name,
       signed_up_at,
-      user_id,
-      profile:user_profiles(*)
+      user_id
     `)
     .eq('event_id', eventId)
     .order('signed_up_at');
 
   if (error) throw error;
 
-  return (data || []).map((signup: any) => ({
-    id: signup.id,
-    user_display_name: signup.user_display_name,
-    signed_up_at: signup.signed_up_at,
-    profile: signup.profile || null,
-  }));
+  const signupsWithProfiles = await Promise.all(
+    (data || []).map(async (signup: any) => {
+      if (!signup.user_id) {
+        return {
+          id: signup.id,
+          user_display_name: signup.user_display_name,
+          signed_up_at: signup.signed_up_at,
+          profile: null,
+        };
+      }
+
+      const { data: profileData } = await supabase
+        .from('user_profiles')
+        .select('*')
+        .eq('id', signup.user_id)
+        .maybeSingle();
+
+      return {
+        id: signup.id,
+        user_display_name: signup.user_display_name,
+        signed_up_at: signup.signed_up_at,
+        profile: profileData || null,
+      };
+    })
+  );
+
+  return signupsWithProfiles;
 }
