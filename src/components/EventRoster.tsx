@@ -83,10 +83,10 @@ export default function EventRoster({ eventId, eventTitle, trigger, onClose }: E
 
           {!loading && !error && roster.length > 0 && (
             <>
-              <div className="text-sm text-gray-600 mb-2">
+              <div className="text-sm text-gray-600 font-medium mb-4">
                 {roster.length} {roster.length === 1 ? 'member' : 'members'} signed up
               </div>
-              <div className="max-h-80 overflow-y-auto space-y-3 pr-2">
+              <div className="max-h-[500px] overflow-y-auto space-y-3 pr-2">
                 {roster.map((member) => (
                   <div
                     key={member.id}
@@ -96,11 +96,11 @@ export default function EventRoster({ eventId, eventTitle, trigger, onClose }: E
                       <img
                         src={member.profile.profile_photo_url}
                         alt={member.user_display_name}
-                        className="w-14 h-14 rounded-full object-cover flex-shrink-0"
+                        className="w-16 h-16 rounded-full object-cover flex-shrink-0"
                       />
                     ) : (
-                      <div className="w-14 h-14 rounded-full bg-gray-300 flex items-center justify-center flex-shrink-0">
-                        <Users className="w-7 h-7 text-gray-600" />
+                      <div className="w-16 h-16 rounded-full bg-gray-300 flex items-center justify-center flex-shrink-0">
+                        <Users className="w-8 h-8 text-gray-600" />
                       </div>
                     )}
 
