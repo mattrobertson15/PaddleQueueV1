@@ -237,7 +237,7 @@ export default function EventForm() {
         toast.success('Event created successfully');
       }
 
-      navigate('/');
+      navigate('/admin-dashboard');
     } catch (error) {
       console.error('Error saving event:', error);
       toast.error('Failed to save event');
@@ -250,7 +250,7 @@ export default function EventForm() {
     try {
       await deleteEvent(event.id);
       toast.success('Event cancelled');
-      navigate('/');
+      navigate('/admin-dashboard');
     } catch (error) {
       console.error('Error deleting event:', error);
       toast.error('Failed to cancel event');

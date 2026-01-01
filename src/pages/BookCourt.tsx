@@ -76,6 +76,11 @@ export default function BookCourt() {
       return;
     }
 
+    if (profile.is_staff) {
+      toast.error('Staff accounts cannot book courts as consumers. Please use the staff dashboard to create reservations for members.');
+      return;
+    }
+
     if (!selectedCourt || !selectedDate || !startTime) {
       toast.error('Please fill in all fields');
       return;
@@ -152,6 +157,18 @@ export default function BookCourt() {
         <h1 className="text-2xl font-bold text-gray-900">Book a Court</h1>
         <p className="text-gray-600 mt-1">Reserve your court time</p>
       </div>
+
+      {profile?.is_staff && (
+        <div className="bg-yellow-50 border-l-4 border-yellow-400 p-4">
+          <div className="flex">
+            <div className="ml-3">
+              <p className="text-sm text-yellow-700">
+                You are viewing this page as staff in read-only mode. Staff accounts cannot book courts through the consumer interface. Please use the staff dashboard to create reservations for members.
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
 
       <div className="bg-white rounded-lg shadow p-6">
         <form onSubmit={handleSubmit} className="space-y-6">
@@ -288,8 +305,8 @@ export default function BookCourt() {
           </div>
 
           <div className="flex gap-4">
-            <Button type="submit" disabled={loading} className="flex-1">
-              {loading ? 'Booking...' : 'Book Court'}
+            <Button type="submit" disabled={loading || profile?.is_staff} className="flex-1">
+              {loading ? 'Booking...' : profile?.is_staff ? 'Booking Disabled for Staff' : 'Book Court'}
             </Button>
             <Button
               type="button"

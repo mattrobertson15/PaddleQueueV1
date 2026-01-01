@@ -259,7 +259,7 @@ export default function Recurring() {
             )}
 
             <div className="flex gap-2 pt-4">
-              <Button onClick={() => navigate(`/events/${selectedEvent.id}`)}>
+              <Button onClick={() => navigate(`/admin-dashboard/events/${selectedEvent.id}`)}>
                 Edit Event
               </Button>
               <Button variant="secondary" onClick={() => handleCancelEvent(selectedEvent)}>

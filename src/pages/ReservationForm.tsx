@@ -172,7 +172,7 @@ export default function ReservationForm() {
         toast.success('Reservation created successfully');
       }
 
-      navigate('/');
+      navigate('/admin-dashboard');
     } catch (error) {
       console.error('Error saving reservation:', error);
       toast.error('Failed to save reservation');
@@ -185,7 +185,7 @@ export default function ReservationForm() {
     try {
       await deleteReservation(reservation.id);
       toast.success('Reservation cancelled');
-      navigate('/');
+      navigate('/admin-dashboard');
     } catch (error) {
       console.error('Error deleting reservation:', error);
       toast.error('Failed to cancel reservation');

@@ -193,7 +193,7 @@ export default function LessonForm() {
         toast.success('Lesson created successfully');
       }
 
-      navigate('/');
+      navigate('/admin-dashboard');
     } catch (error) {
       console.error('Error saving lesson:', error);
       toast.error('Failed to save lesson');
@@ -206,7 +206,7 @@ export default function LessonForm() {
     try {
       await deleteLesson(lesson.id);
       toast.success('Lesson cancelled');
-      navigate('/');
+      navigate('/admin-dashboard');
     } catch (error) {
       console.error('Error deleting lesson:', error);
       toast.error('Failed to cancel lesson');

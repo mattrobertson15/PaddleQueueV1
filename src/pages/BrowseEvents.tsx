@@ -50,6 +50,11 @@ export default function BrowseEvents() {
       return;
     }
 
+    if (profile.is_staff) {
+      toast.error('Staff accounts cannot sign up for events as consumers. Please use the staff dashboard to manage events.');
+      return;
+    }
+
     try {
       await signUpForEvent(user.id, event.id, profile.full_name);
       toast.success('Successfully signed up for event!');
@@ -84,6 +89,18 @@ export default function BrowseEvents() {
           <p className="text-gray-600 mt-1">Find and join upcoming events</p>
         </div>
       </div>
+
+      {profile?.is_staff && (
+        <div className="bg-yellow-50 border-l-4 border-yellow-400 p-4">
+          <div className="flex">
+            <div className="ml-3">
+              <p className="text-sm text-yellow-700">
+                You are viewing this page as staff in read-only mode. Staff accounts cannot sign up for events through the consumer interface. Please use the staff dashboard to manage events.
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
 
       {events.length === 0 ? (
         <div className="bg-white rounded-lg shadow p-12 text-center">
@@ -232,10 +249,10 @@ export default function BrowseEvents() {
             <div className="flex gap-2 pt-4">
               <Button
                 onClick={() => handleSignUp(selectedEvent)}
-                disabled={isEventFull(selectedEvent)}
+                disabled={isEventFull(selectedEvent) || profile?.is_staff}
                 className="flex-1"
               >
-                {isEventFull(selectedEvent) ? 'Event Full' : 'Sign Up'}
+                {isEventFull(selectedEvent) ? 'Event Full' : profile?.is_staff ? 'Sign Up Disabled for Staff' : 'Sign Up'}
               </Button>
               <Button variant="secondary" onClick={() => setSelectedEvent(null)} className="flex-1">
                 Cancel

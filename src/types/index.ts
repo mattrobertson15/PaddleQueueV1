@@ -170,6 +170,7 @@ export interface UserProfile {
   phone: string | null;
   membership_type: 'member' | 'guest' | 'trial';
   membership_expires_at: string | null;
+  is_staff: boolean;
   created_at: string;
   updated_at: string;
 }

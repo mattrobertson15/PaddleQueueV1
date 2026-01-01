@@ -96,15 +96,15 @@ export default function Dashboard() {
   };
 
   const handleCreateEvent = () => {
-    navigate('/events/new');
+    navigate('/admin-dashboard/events/new');
   };
 
   const handleCreateLesson = () => {
-    navigate('/lessons/new');
+    navigate('/admin-dashboard/lessons/new');
   };
 
   const handleCreateReservation = () => {
-    navigate('/reservations/new');
+    navigate('/admin-dashboard/reservations/new');
   };
 
   const handleCancelItem = async (item: CalendarItem) => {
@@ -331,7 +331,7 @@ export default function Dashboard() {
                   </div>
                 )}
                 <div className="flex gap-2">
-                  <Button onClick={() => navigate(`/reservations/${selectedItem.id}`)}>
+                  <Button onClick={() => navigate(`/admin-dashboard/reservations/${selectedItem.id}`)}>
                     Edit Reservation
                   </Button>
                   <Button variant="secondary" onClick={() => handleCancelItem(selectedItem)}>
@@ -342,7 +342,7 @@ export default function Dashboard() {
             )}
             {selectedItem.type === 'event' && (
               <div className="flex gap-2">
-                <Button onClick={() => navigate(`/events/${selectedItem.id}`)}>
+                <Button onClick={() => navigate(`/admin-dashboard/events/${selectedItem.id}`)}>
                   Edit Event
                 </Button>
                 <Button variant="secondary" onClick={() => handleCancelItem(selectedItem)}>
@@ -352,7 +352,7 @@ export default function Dashboard() {
             )}
             {selectedItem.type === 'lesson' && (
               <div className="flex gap-2">
-                <Button onClick={() => navigate(`/lessons/${selectedItem.id}`)}>
+                <Button onClick={() => navigate(`/admin-dashboard/lessons/${selectedItem.id}`)}>
                   Edit Lesson
                 </Button>
                 <Button variant="secondary" onClick={() => handleCancelItem(selectedItem)}>

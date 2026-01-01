@@ -3,7 +3,7 @@ import { useNavigate, Link } from 'react-router-dom';
 import { LogIn } from 'lucide-react';
 import toast from 'react-hot-toast';
 import Button from '../components/Button';
-import { signIn } from '../services/auth';
+import { signIn, getUserProfile } from '../services/auth';
 
 export default function Login() {
   const navigate = useNavigate();
@@ -21,9 +21,17 @@ export default function Login() {
 
     try {
       setLoading(true);
-      await signIn(email, password);
-      toast.success('Logged in successfully');
-      navigate('/my-bookings');
+      const { user } = await signIn(email, password);
+
+      const profile = await getUserProfile(user.id);
+
+      if (profile?.is_staff) {
+        toast.success('Logged in successfully');
+        navigate('/admin-dashboard');
+      } else {
+        toast.success('Logged in successfully');
+        navigate('/my-bookings');
+      }
     } catch (error: any) {
       console.error('Login error:', error);
       toast.error(error.message || 'Failed to log in');
@@ -86,9 +94,14 @@ export default function Login() {
                   Sign up
                 </Link>
               </p>
-              <Link to="/browse-events" className="text-sm text-gray-600 hover:text-gray-900">
-                Continue as guest
-              </Link>
+              <div className="flex flex-col gap-2">
+                <Link to="/browse-events" className="text-sm text-gray-600 hover:text-gray-900">
+                  Continue as guest
+                </Link>
+                <Link to="/admin-dashboard/login" className="text-sm text-gray-600 hover:text-gray-900">
+                  Staff Login
+                </Link>
+              </div>
             </div>
           </form>
         </div>

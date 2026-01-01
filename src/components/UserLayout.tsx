@@ -1,5 +1,5 @@
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { Calendar, Users, LogOut, User, Home } from 'lucide-react';
+import { Calendar, Users, LogOut, User, Home, Shield } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 
 export default function UserLayout() {
@@ -68,6 +68,15 @@ export default function UserLayout() {
                     My Bookings
                   </Link>
                 )}
+                {user && profile?.is_staff && (
+                  <Link
+                    to="/admin-dashboard"
+                    className="inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700"
+                  >
+                    <Shield className="h-4 w-4 mr-2" />
+                    Staff Dashboard
+                  </Link>
+                )}
               </div>
             </div>
 
@@ -79,6 +88,11 @@ export default function UserLayout() {
                     {profile.membership_type === 'member' && (
                       <span className="ml-2 inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
                         Member
+                      </span>
+                    )}
+                    {profile.is_staff && (
+                      <span className="ml-2 inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
+                        Staff
                       </span>
                     )}
                   </span>
