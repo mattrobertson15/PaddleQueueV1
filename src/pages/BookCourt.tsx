@@ -99,10 +99,13 @@ export default function BookCourt() {
       const allItems = getAllCalendarItems(reservations, events, lessons);
 
       const conflict = checkConflicts(
-        startDateTime,
-        endDateTime,
-        [selectedCourt],
-        allItems
+        {
+          start: startDateTime,
+          end: endDateTime,
+          courtIds: [selectedCourt],
+        },
+        allItems,
+        courts
       );
 
       if (conflict.hasConflict) {
