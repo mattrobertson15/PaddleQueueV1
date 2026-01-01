@@ -64,9 +64,9 @@ export default function Profile() {
       setProfilePhotoUrl(photoUrl);
       await refreshProfile();
       toast.success('Profile photo updated');
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error uploading photo:', error);
-      toast.error('Failed to upload photo');
+      toast.error(error.message || 'Failed to upload photo');
     } finally {
       setIsUploading(false);
     }
@@ -82,9 +82,9 @@ export default function Profile() {
       setProfilePhotoUrl('');
       await refreshProfile();
       toast.success('Profile photo removed');
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error removing photo:', error);
-      toast.error('Failed to remove photo');
+      toast.error(error.message || 'Failed to remove photo');
     } finally {
       setIsUploading(false);
     }
