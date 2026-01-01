@@ -16,6 +16,7 @@ import Admin from './pages/Admin';
 import Login from './pages/Login';
 import StaffLogin from './pages/StaffLogin';
 import SignUp from './pages/SignUp';
+import StaffSignUp from './pages/StaffSignUp';
 import BrowseEvents from './pages/BrowseEvents';
 import BookCourt from './pages/BookCourt';
 import MyBookings from './pages/MyBookings';
@@ -50,6 +51,7 @@ function App() {
           <Route path="/login" element={<Login />} />
           <Route path="/admin-dashboard/login" element={<StaffLogin />} />
           <Route path="/signup" element={<SignUp />} />
+          <Route path="/admin-dashboard/signup" element={<StaffSignUp />} />
         </Routes>
       </AuthProvider>
     </BrowserRouter>

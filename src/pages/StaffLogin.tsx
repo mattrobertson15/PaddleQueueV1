@@ -89,8 +89,14 @@ export default function StaffLogin() {
               {loading ? 'Signing in...' : 'Sign In'}
             </Button>
 
-            <div className="text-center">
-              <Link to="/login" className="text-sm text-gray-600 hover:text-gray-900">
+            <div className="text-center space-y-2">
+              <p className="text-sm text-gray-600">
+                Don't have a staff account?{' '}
+                <Link to="/admin-dashboard/signup" className="text-green-600 hover:text-green-700 font-medium">
+                  Sign up
+                </Link>
+              </p>
+              <Link to="/login" className="text-sm text-gray-600 hover:text-gray-900 block">
                 Sign in as member instead
               </Link>
             </div>
