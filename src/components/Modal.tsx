@@ -1,4 +1,4 @@
-import { ReactNode, useEffect } from 'react';
+import { ReactNode, useEffect, useRef } from 'react';
 import { X } from 'lucide-react';
 import Button from './Button';
 
@@ -11,9 +11,15 @@ interface ModalProps {
 }
 
 export default function Modal({ isOpen, onClose, title, children, size = 'md' }: ModalProps) {
+  const modalContentRef = useRef<HTMLDivElement>(null);
+
   useEffect(() => {
     if (isOpen) {
       document.body.style.overflow = 'hidden';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (modalContentRef.current) {
+        modalContentRef.current.scrollTop = 0;
+      }
     } else {
       document.body.style.overflow = 'unset';
     }
@@ -41,6 +47,7 @@ export default function Modal({ isOpen, onClose, title, children, size = 'md' }:
         />
 
         <div
+          ref={modalContentRef}
           className={`relative bg-white rounded-lg shadow-xl transform transition-all w-full ${sizeClasses[size]} my-8`}
         >
           <div className="bg-white px-6 py-4 border-b border-gray-200">
