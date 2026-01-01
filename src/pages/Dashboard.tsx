@@ -5,6 +5,7 @@ import toast from 'react-hot-toast';
 import Button from '../components/Button';
 import Modal from '../components/Modal';
 import EventRoster from '../components/EventRoster';
+import { useAuth } from '../contexts/AuthContext';
 import DayView from '../components/Calendar/DayView';
 import WeekView from '../components/Calendar/WeekView';
 import MonthView from '../components/Calendar/MonthView';
@@ -22,6 +23,7 @@ type ViewType = 'day' | 'week' | 'month';
 
 export default function Dashboard() {
   const navigate = useNavigate();
+  const { profile } = useAuth();
   const [currentDate, setCurrentDate] = useState(new Date());
   const [view, setView] = useState<ViewType>('week');
   const [locations, setLocations] = useState<Location[]>([]);
@@ -356,6 +358,7 @@ export default function Dashboard() {
                     <EventRoster
                       eventId={selectedItem.id}
                       eventTitle={selectedItem.title}
+                      isStaffView={profile?.is_staff || false}
                     />
                   </div>
                 )}

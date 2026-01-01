@@ -252,6 +252,7 @@ export default function BrowseEvents() {
                 <EventRoster
                   eventId={selectedEvent.id}
                   eventTitle={selectedEvent.title}
+                  isStaffView={profile?.is_staff || false}
                 />
               )}
 

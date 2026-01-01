@@ -19,9 +19,10 @@ interface EventRosterProps {
   eventTitle: string;
   trigger?: React.ReactNode;
   onClose?: () => void;
+  isStaffView?: boolean;
 }
 
-export default function EventRoster({ eventId, eventTitle, trigger, onClose }: EventRosterProps) {
+export default function EventRoster({ eventId, eventTitle, trigger, onClose, isStaffView = false }: EventRosterProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [roster, setRoster] = useState<EventRosterMember[]>([]);
   const [loading, setLoading] = useState(false);
@@ -227,13 +228,15 @@ export default function EventRoster({ eventId, eventTitle, trigger, onClose }: E
                       </div>
                     </div>
 
-                    <button
-                      onClick={() => handleRemoveClick(member)}
-                      className="p-2 text-red-600 hover:bg-red-50 rounded-full transition-colors"
-                      title="Remove member"
-                    >
-                      <X className="w-5 h-5" />
-                    </button>
+                    {isStaffView && (
+                      <button
+                        onClick={() => handleRemoveClick(member)}
+                        className="p-2 text-red-600 hover:bg-red-50 rounded-full transition-colors"
+                        title="Remove member"
+                      >
+                        <X className="w-5 h-5" />
+                      </button>
+                    )}
                   </div>
                 ))}
               </div>
@@ -241,10 +244,12 @@ export default function EventRoster({ eventId, eventTitle, trigger, onClose }: E
           )}
 
           <div className="flex justify-between pt-4 border-t border-gray-200 mt-4">
-            <Button variant="primary" onClick={handleOpenAddMember} icon={UserPlus}>
-              Add Member
-            </Button>
-            <Button variant="secondary" onClick={handleClose}>
+            {isStaffView && (
+              <Button variant="primary" onClick={handleOpenAddMember} icon={UserPlus}>
+                Add Member
+              </Button>
+            )}
+            <Button variant="secondary" onClick={handleClose} className={isStaffView ? '' : 'ml-auto'}>
               Close
             </Button>
           </div>
