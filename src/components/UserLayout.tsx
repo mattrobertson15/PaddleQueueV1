@@ -34,9 +34,9 @@ export default function UserLayout() {
               </div>
               <div className="hidden sm:ml-8 sm:flex sm:space-x-8">
                 <Link
-                  to="/browse-events"
+                  to="/user/browse-events"
                   className={`inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium ${
-                    isActive('/browse-events')
+                    isActive('/user/browse-events')
                       ? 'border-green-500 text-gray-900'
                       : 'border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700'
                   }`}
@@ -45,9 +45,9 @@ export default function UserLayout() {
                   Browse Events
                 </Link>
                 <Link
-                  to="/book-court"
+                  to="/user/book-court"
                   className={`inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium ${
-                    isActive('/book-court')
+                    isActive('/user/book-court')
                       ? 'border-green-500 text-gray-900'
                       : 'border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700'
                   }`}
@@ -57,9 +57,9 @@ export default function UserLayout() {
                 </Link>
                 {user && (
                   <Link
-                    to="/my-bookings"
+                    to="/user/my-bookings"
                     className={`inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium ${
-                      isActive('/my-bookings')
+                      isActive('/user/my-bookings')
                         ? 'border-green-500 text-gray-900'
                         : 'border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700'
                     }`}
@@ -75,7 +75,7 @@ export default function UserLayout() {
               {user && profile ? (
                 <div className="flex items-center gap-4">
                   <Link
-                    to="/profile"
+                    to="/user/profile"
                     className="text-sm text-gray-700 hover:text-green-600 transition-colors"
                   >
                     {profile.full_name}

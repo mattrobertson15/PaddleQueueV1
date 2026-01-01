@@ -42,15 +42,16 @@ function App() {
             <Route path="admin" element={<Admin />} />
           </Route>
 
-          <Route path="/" element={<ConsumerRoute><UserLayout /></ConsumerRoute>}>
-            <Route index element={<Navigate to="/browse-events" replace />} />
+          <Route path="/" element={<Login />} />
+          <Route path="/login" element={<Login />} />
+
+          <Route path="/user" element={<ConsumerRoute><UserLayout /></ConsumerRoute>}>
+            <Route index element={<Navigate to="/user/browse-events" replace />} />
             <Route path="browse-events" element={<BrowseEvents />} />
             <Route path="book-court" element={<BookCourt />} />
             <Route path="my-bookings" element={<MyBookings />} />
             <Route path="profile" element={<Profile />} />
           </Route>
-
-          <Route path="/login" element={<Login />} />
           <Route path="/admin-dashboard/login" element={<StaffLogin />} />
           <Route path="/signup" element={<SignUp />} />
           <Route path="/admin-dashboard/signup" element={<StaffSignUp />} />

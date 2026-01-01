@@ -30,7 +30,7 @@ export default function Login() {
         navigate('/admin-dashboard');
       } else {
         toast.success('Logged in successfully');
-        navigate('/my-bookings');
+        navigate('/user/my-bookings');
       }
     } catch (error: any) {
       console.error('Login error:', error);
@@ -45,10 +45,11 @@ export default function Login() {
       <div className="max-w-md w-full">
         <div className="bg-white rounded-lg shadow-lg p-8">
           <div className="text-center mb-8">
+            <h1 className="text-4xl font-bold text-green-600 mb-6">Paddle Queue</h1>
             <div className="inline-flex items-center justify-center w-16 h-16 bg-green-100 rounded-full mb-4">
               <LogIn className="h-8 w-8 text-green-600" />
             </div>
-            <h1 className="text-2xl font-bold text-gray-900">Welcome Back</h1>
+            <h2 className="text-2xl font-bold text-gray-900">Welcome Back</h2>
             <p className="text-gray-600 mt-2">Sign in to your account</p>
           </div>
 
@@ -95,7 +96,7 @@ export default function Login() {
                 </Link>
               </p>
               <div className="flex flex-col gap-2">
-                <Link to="/browse-events" className="text-sm text-gray-600 hover:text-gray-900">
+                <Link to="/user/browse-events" className="text-sm text-gray-600 hover:text-gray-900">
                   Continue as guest
                 </Link>
                 <Link to="/admin-dashboard/login" className="text-sm text-gray-600 hover:text-gray-900">
