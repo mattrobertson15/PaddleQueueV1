@@ -171,7 +171,7 @@ export default function EventRoster({ eventId, eventTitle, trigger, onClose }: E
         title={`${eventTitle} - Roster`}
         size="lg"
       >
-        <div className="space-y-4">
+        <div className="flex flex-col min-h-[400px] max-h-[70vh]">
           {loading && (
             <div className="text-center py-8 text-gray-500">
               Loading roster...
@@ -192,10 +192,11 @@ export default function EventRoster({ eventId, eventTitle, trigger, onClose }: E
 
           {!loading && !error && roster.length > 0 && (
             <>
-              <div className="text-sm text-gray-600 font-medium mb-4">
+              <div className="text-sm text-gray-600 font-medium pb-4">
                 {roster.length} {roster.length === 1 ? 'member' : 'members'} signed up
               </div>
-              <div className="max-h-[500px] overflow-y-auto space-y-3 pr-2">
+
+              <div className="flex-1 overflow-y-auto space-y-3 pr-2 min-h-0">
                 {roster.map((member) => (
                   <div
                     key={member.id}
@@ -239,7 +240,7 @@ export default function EventRoster({ eventId, eventTitle, trigger, onClose }: E
             </>
           )}
 
-          <div className="flex justify-between pt-4 border-t border-gray-200">
+          <div className="flex justify-between pt-4 border-t border-gray-200 mt-4">
             <Button variant="primary" onClick={handleOpenAddMember} icon={UserPlus}>
               Add Member
             </Button>
