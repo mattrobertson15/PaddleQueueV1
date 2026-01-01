@@ -60,6 +60,7 @@ export default function EventRoster({ eventId, eventTitle, trigger, onClose }: E
         isOpen={isOpen}
         onClose={handleClose}
         title={`${eventTitle} - Roster`}
+        size="lg"
       >
         <div className="space-y-4">
           {loading && (
@@ -81,42 +82,47 @@ export default function EventRoster({ eventId, eventTitle, trigger, onClose }: E
           )}
 
           {!loading && !error && roster.length > 0 && (
-            <div className="space-y-3">
-              {roster.map((member) => (
-                <div
-                  key={member.id}
-                  className="flex items-center space-x-4 p-3 bg-gray-50 rounded-lg"
-                >
-                  {member.profile?.profile_photo_url ? (
-                    <img
-                      src={member.profile.profile_photo_url}
-                      alt={member.user_display_name}
-                      className="w-12 h-12 rounded-full object-cover"
-                    />
-                  ) : (
-                    <div className="w-12 h-12 rounded-full bg-gray-300 flex items-center justify-center">
-                      <Users className="w-6 h-6 text-gray-600" />
-                    </div>
-                  )}
+            <>
+              <div className="text-sm text-gray-600 mb-2">
+                {roster.length} {roster.length === 1 ? 'member' : 'members'} signed up
+              </div>
+              <div className="max-h-80 overflow-y-auto space-y-3 pr-2">
+                {roster.map((member) => (
+                  <div
+                    key={member.id}
+                    className="flex items-center space-x-4 p-4 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors"
+                  >
+                    {member.profile?.profile_photo_url ? (
+                      <img
+                        src={member.profile.profile_photo_url}
+                        alt={member.user_display_name}
+                        className="w-14 h-14 rounded-full object-cover flex-shrink-0"
+                      />
+                    ) : (
+                      <div className="w-14 h-14 rounded-full bg-gray-300 flex items-center justify-center flex-shrink-0">
+                        <Users className="w-7 h-7 text-gray-600" />
+                      </div>
+                    )}
 
-                  <div className="flex-1">
-                    <div className="font-medium text-gray-900">
-                      {member.user_display_name}
-                    </div>
-                    <div className="text-sm text-gray-600">
-                      {member.profile?.dupr_rating ? (
-                        <span>DUPR: {member.profile.dupr_rating.toFixed(2)}</span>
-                      ) : (
-                        <span className="text-gray-400">DUPR</span>
-                      )}
+                    <div className="flex-1 min-w-0">
+                      <div className="font-semibold text-gray-900 text-lg">
+                        {member.user_display_name}
+                      </div>
+                      <div className="text-sm text-gray-600 mt-1">
+                        {member.profile?.dupr_rating ? (
+                          <span className="font-medium">DUPR: {member.profile.dupr_rating.toFixed(2)}</span>
+                        ) : (
+                          <span className="text-gray-400">No DUPR rating</span>
+                        )}
+                      </div>
                     </div>
                   </div>
-                </div>
-              ))}
-            </div>
+                ))}
+              </div>
+            </>
           )}
 
-          <div className="flex justify-end pt-4">
+          <div className="flex justify-end pt-4 border-t border-gray-200">
             <Button variant="secondary" onClick={handleClose}>
               Close
             </Button>
