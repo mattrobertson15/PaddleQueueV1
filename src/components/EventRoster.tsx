@@ -42,7 +42,14 @@ export default function EventRoster({ eventId, eventTitle, trigger, onClose, isS
   useEffect(() => {
     if (isOpen) {
       loadRoster();
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = 'unset';
     }
+
+    return () => {
+      document.body.style.overflow = 'unset';
+    };
   }, [isOpen, eventId]);
 
   const loadRoster = async () => {
@@ -166,95 +173,113 @@ export default function EventRoster({ eventId, eventTitle, trigger, onClose, isS
         </Button>
       )}
 
-      <Modal
-        isOpen={isOpen}
-        onClose={handleClose}
-        title={`${eventTitle} - Roster`}
-        size="lg"
-      >
-        <div>
-          {loading && (
-            <div className="text-center py-8 text-gray-500">
-              Loading roster...
-            </div>
-          )}
+{isOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+          <div
+            className="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity"
+            onClick={handleClose}
+          />
 
-          {error && (
-            <div className="text-center py-8 text-red-600">
-              {error}
-            </div>
-          )}
-
-          {!loading && !error && roster.length === 0 && (
-            <div className="text-center py-8 text-gray-500">
-              No members signed up yet
-            </div>
-          )}
-
-          {!loading && !error && roster.length > 0 && (
-            <>
-              <div className="text-sm text-gray-600 font-medium pb-4">
-                {roster.length} {roster.length === 1 ? 'member' : 'members'} signed up
+          <div className="relative z-10 bg-white rounded-lg shadow-xl w-[92vw] max-w-[420px] max-h-[85vh] overflow-hidden flex flex-col">
+            <div className="px-6 py-6 flex-shrink-0">
+              <div className="flex items-center justify-between">
+                <h3 className="text-lg font-semibold text-gray-900">{eventTitle} - Roster</h3>
+                <button
+                  onClick={handleClose}
+                  className="p-1 text-gray-400 hover:text-gray-600 transition-colors"
+                >
+                  <X className="h-5 w-5" />
+                </button>
               </div>
+            </div>
 
-              <div className="space-y-3">
-                {roster.map((member) => (
-                  <div
-                    key={member.id}
-                    className="flex items-center space-x-4 p-4 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors"
-                  >
-                    {member.profile?.profile_photo_url ? (
-                      <img
-                        src={member.profile.profile_photo_url}
-                        alt={member.user_display_name}
-                        className="w-16 h-16 rounded-full object-cover flex-shrink-0"
-                      />
-                    ) : (
-                      <div className="w-16 h-16 rounded-full bg-gray-300 flex items-center justify-center flex-shrink-0">
-                        <Users className="w-8 h-8 text-gray-600" />
-                      </div>
-                    )}
+            <div className="flex-1 px-6 overflow-y-auto scrollbar-hide">
+              {loading && (
+                <div className="text-center py-8 text-gray-500">
+                  Loading roster...
+                </div>
+              )}
 
-                    <div className="flex-1 min-w-0">
-                      <div className="font-semibold text-gray-900 text-lg">
-                        {member.user_display_name}
-                      </div>
-                      <div className="text-sm text-gray-600 mt-1">
-                        {member.profile?.dupr_rating ? (
-                          <span className="font-medium">DUPR: {member.profile.dupr_rating.toFixed(2)}</span>
+              {error && (
+                <div className="text-center py-8 text-red-600">
+                  {error}
+                </div>
+              )}
+
+              {!loading && !error && roster.length === 0 && (
+                <div className="text-center py-8 text-gray-500">
+                  No members signed up yet
+                </div>
+              )}
+
+              {!loading && !error && roster.length > 0 && (
+                <>
+                  <div className="text-sm text-gray-600 font-medium pb-4">
+                    {roster.length} {roster.length === 1 ? 'member' : 'members'} signed up
+                  </div>
+
+                  <div className="space-y-3">
+                    {roster.map((member) => (
+                      <div
+                        key={member.id}
+                        className="flex items-center space-x-4 p-4 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors"
+                      >
+                        {member.profile?.profile_photo_url ? (
+                          <img
+                            src={member.profile.profile_photo_url}
+                            alt={member.user_display_name}
+                            className="w-16 h-16 rounded-full object-cover flex-shrink-0"
+                          />
                         ) : (
-                          <span className="text-gray-400">No DUPR rating</span>
+                          <div className="w-16 h-16 rounded-full bg-gray-300 flex items-center justify-center flex-shrink-0">
+                            <Users className="w-8 h-8 text-gray-600" />
+                          </div>
+                        )}
+
+                        <div className="flex-1 min-w-0">
+                          <div className="font-semibold text-gray-900 text-lg">
+                            {member.user_display_name}
+                          </div>
+                          <div className="text-sm text-gray-600 mt-1">
+                            {member.profile?.dupr_rating ? (
+                              <span className="font-medium">DUPR: {member.profile.dupr_rating.toFixed(2)}</span>
+                            ) : (
+                              <span className="text-gray-400">No DUPR rating</span>
+                            )}
+                          </div>
+                        </div>
+
+                        {isStaffView && (
+                          <button
+                            onClick={() => handleRemoveClick(member)}
+                            className="p-2 text-red-600 hover:bg-red-50 rounded-full transition-colors flex-shrink-0"
+                            title="Remove member"
+                          >
+                            <X className="w-5 h-5" />
+                          </button>
                         )}
                       </div>
-                    </div>
-
-                    {isStaffView && (
-                      <button
-                        onClick={() => handleRemoveClick(member)}
-                        className="p-2 text-red-600 hover:bg-red-50 rounded-full transition-colors flex-shrink-0"
-                        title="Remove member"
-                      >
-                        <X className="w-5 h-5" />
-                      </button>
-                    )}
+                    ))}
                   </div>
-                ))}
-              </div>
-            </>
-          )}
+                </>
+              )}
+            </div>
 
-          <div className="flex justify-between items-center pt-6 border-t border-gray-200 mt-6 -mx-6 px-6 -mb-4 pb-4">
-            {isStaffView && (
-              <Button variant="primary" onClick={handleOpenAddMember} icon={UserPlus}>
-                Add Member
-              </Button>
-            )}
-            <Button variant="secondary" onClick={handleClose} className={isStaffView ? '' : 'ml-auto'}>
-              Close
-            </Button>
+            <div className="px-6 py-6 flex-shrink-0">
+              <div className="flex justify-between items-center">
+                {isStaffView && (
+                  <Button variant="primary" onClick={handleOpenAddMember} icon={UserPlus}>
+                    Add Member
+                  </Button>
+                )}
+                <Button variant="secondary" onClick={handleClose} className={isStaffView ? '' : 'ml-auto'}>
+                  Close
+                </Button>
+              </div>
+            </div>
           </div>
         </div>
-      </Modal>
+      )}
 
       <Modal
         isOpen={isAddMemberModalOpen}
