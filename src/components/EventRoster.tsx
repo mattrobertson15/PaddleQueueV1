@@ -172,7 +172,7 @@ export default function EventRoster({ eventId, eventTitle, trigger, onClose, isS
         title={`${eventTitle} - Roster`}
         size="lg"
       >
-        <div className="flex flex-col min-h-[400px] max-h-[70vh]">
+        <div>
           {loading && (
             <div className="text-center py-8 text-gray-500">
               Loading roster...
@@ -197,7 +197,7 @@ export default function EventRoster({ eventId, eventTitle, trigger, onClose, isS
                 {roster.length} {roster.length === 1 ? 'member' : 'members'} signed up
               </div>
 
-              <div className="flex-1 overflow-y-auto space-y-3 pr-2 min-h-0">
+              <div className="space-y-3">
                 {roster.map((member) => (
                   <div
                     key={member.id}
@@ -231,7 +231,7 @@ export default function EventRoster({ eventId, eventTitle, trigger, onClose, isS
                     {isStaffView && (
                       <button
                         onClick={() => handleRemoveClick(member)}
-                        className="p-2 text-red-600 hover:bg-red-50 rounded-full transition-colors"
+                        className="p-2 text-red-600 hover:bg-red-50 rounded-full transition-colors flex-shrink-0"
                         title="Remove member"
                       >
                         <X className="w-5 h-5" />
@@ -243,7 +243,7 @@ export default function EventRoster({ eventId, eventTitle, trigger, onClose, isS
             </>
           )}
 
-          <div className="flex justify-between pt-4 border-t border-gray-200 mt-4">
+          <div className="flex justify-between items-center pt-6 border-t border-gray-200 mt-6 -mx-6 px-6 -mb-4 pb-4">
             {isStaffView && (
               <Button variant="primary" onClick={handleOpenAddMember} icon={UserPlus}>
                 Add Member
