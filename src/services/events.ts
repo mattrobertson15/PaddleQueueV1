@@ -1,7 +1,14 @@
 import { supabase } from '../lib/supabase';
-import { Event } from '../types';
+import { Event, UserProfile } from '../types';
 import { generateRecurringDates } from '../utils/recurrence';
 import { getFacilityTimezone } from './facilitySettings';
+
+export interface EventRosterMember {
+  id: string;
+  user_display_name: string;
+  signed_up_at: string;
+  profile: UserProfile | null;
+}
 
 export async function getEvents(
   startDate: string,
@@ -220,5 +227,28 @@ export async function getRecurringEvents(): Promise<Event[]> {
     ...event,
     courts: event.event_courts?.map((ec: any) => ec.court) || [],
     event_type: event.event_type || undefined,
+  }));
+}
+
+export async function getEventRoster(eventId: string): Promise<EventRosterMember[]> {
+  const { data, error } = await supabase
+    .from('event_signups')
+    .select(`
+      id,
+      user_display_name,
+      signed_up_at,
+      user_id,
+      profile:user_profiles(*)
+    `)
+    .eq('event_id', eventId)
+    .order('signed_up_at');
+
+  if (error) throw error;
+
+  return (data || []).map((signup: any) => ({
+    id: signup.id,
+    user_display_name: signup.user_display_name,
+    signed_up_at: signup.signed_up_at,
+    profile: signup.profile || null,
   }));
 }

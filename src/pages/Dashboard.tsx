@@ -4,6 +4,7 @@ import { ChevronLeft, ChevronRight, Plus } from 'lucide-react';
 import toast from 'react-hot-toast';
 import Button from '../components/Button';
 import Modal from '../components/Modal';
+import EventRoster from '../components/EventRoster';
 import DayView from '../components/Calendar/DayView';
 import WeekView from '../components/Calendar/WeekView';
 import MonthView from '../components/Calendar/MonthView';
@@ -13,7 +14,7 @@ import { getReservations, cancelReservation } from '../services/reservations';
 import { getEvents, deleteEvent } from '../services/events';
 import { getLessons, deleteLesson } from '../services/lessons';
 import { getFacilityTimezone } from '../services/facilitySettings';
-import { Location, Court, CalendarItem, BookingType } from '../types';
+import { Location, Court, CalendarItem, BookingType, Event } from '../types';
 import { getDateRangeForView, navigateDate, formatDateRange, toISOString } from '../utils/date';
 import { getAllCalendarItems } from '../utils/calendarItems';
 
@@ -341,14 +342,32 @@ export default function Dashboard() {
               </>
             )}
             {selectedItem.type === 'event' && (
-              <div className="flex gap-2">
-                <Button onClick={() => navigate(`/admin-dashboard/events/${selectedItem.id}`)}>
-                  Edit Event
-                </Button>
-                <Button variant="secondary" onClick={() => handleCancelItem(selectedItem)}>
-                  Cancel Event
-                </Button>
-              </div>
+              <>
+                {selectedItem.data.capacity !== undefined && (
+                  <div>
+                    <div className="text-sm font-medium text-gray-700">Capacity</div>
+                    <div className="mt-1">
+                      {(selectedItem.data as Event).signups?.length || 0} / {selectedItem.data.capacity} participants
+                    </div>
+                  </div>
+                )}
+                {((selectedItem.data as Event).signups?.length || 0) > 0 && (
+                  <div>
+                    <EventRoster
+                      eventId={selectedItem.id}
+                      eventTitle={selectedItem.title}
+                    />
+                  </div>
+                )}
+                <div className="flex gap-2 pt-4">
+                  <Button onClick={() => navigate(`/admin-dashboard/events/${selectedItem.id}`)}>
+                    Edit Event
+                  </Button>
+                  <Button variant="secondary" onClick={() => handleCancelItem(selectedItem)}>
+                    Cancel Event
+                  </Button>
+                </div>
+              </>
             )}
             {selectedItem.type === 'lesson' && (
               <div className="flex gap-2">

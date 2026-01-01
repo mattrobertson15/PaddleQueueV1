@@ -4,6 +4,7 @@ import toast from 'react-hot-toast';
 import { useNavigate } from 'react-router-dom';
 import Button from '../components/Button';
 import Modal from '../components/Modal';
+import EventRoster from '../components/EventRoster';
 import { useAuth } from '../contexts/AuthContext';
 import { getEvents } from '../services/events';
 import { signUpForEvent } from '../services/userBookings';
@@ -246,17 +247,26 @@ export default function BrowseEvents() {
               </div>
             )}
 
-            <div className="flex gap-2 pt-4">
-              <Button
-                onClick={() => handleSignUp(selectedEvent)}
-                disabled={isEventFull(selectedEvent) || profile?.is_staff}
-                className="flex-1"
-              >
-                {isEventFull(selectedEvent) ? 'Event Full' : profile?.is_staff ? 'Sign Up Disabled for Staff' : 'Sign Up'}
-              </Button>
-              <Button variant="secondary" onClick={() => setSelectedEvent(null)} className="flex-1">
-                Cancel
-              </Button>
+            <div className="flex flex-col gap-3 pt-4">
+              {(selectedEvent.signups?.length || 0) > 0 && (
+                <EventRoster
+                  eventId={selectedEvent.id}
+                  eventTitle={selectedEvent.title}
+                />
+              )}
+
+              <div className="flex gap-2">
+                <Button
+                  onClick={() => handleSignUp(selectedEvent)}
+                  disabled={isEventFull(selectedEvent) || profile?.is_staff}
+                  className="flex-1"
+                >
+                  {isEventFull(selectedEvent) ? 'Event Full' : profile?.is_staff ? 'Sign Up Disabled for Staff' : 'Sign Up'}
+                </Button>
+                <Button variant="secondary" onClick={() => setSelectedEvent(null)} className="flex-1">
+                  Cancel
+                </Button>
+              </div>
             </div>
           </div>
         </Modal>
