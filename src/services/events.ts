@@ -1,0 +1,224 @@
+import { supabase } from '../lib/supabase';
+import { Event } from '../types';
+import { generateRecurringDates } from '../utils/recurrence';
+import { getFacilityTimezone } from './facilitySettings';
+
+export async function getEvents(
+  startDate: string,
+  endDate: string
+): Promise<Event[]> {
+  const { data, error } = await supabase
+    .from('events')
+    .select(`
+      *,
+      event_type:event_types(*),
+      event_courts(court_id, court:courts(*, location:locations(*))),
+      signups:event_signups(*)
+    `)
+    .gte('start_at', startDate)
+    .lte('start_at', endDate)
+    .eq('status', 'active')
+    .order('start_at');
+
+  if (error) throw error;
+
+  return (data || []).map((event: any) => ({
+    ...event,
+    courts: event.event_courts?.map((ec: any) => ec.court) || [],
+    event_type: event.event_type || undefined,
+  }));
+}
+
+export async function getEvent(id: string): Promise<Event> {
+  const { data, error } = await supabase
+    .from('events')
+    .select(`
+      *,
+      event_type:event_types(*),
+      event_courts(court_id, court:courts(*, location:locations(*))),
+      signups:event_signups(*)
+    `)
+    .eq('id', id)
+    .single();
+
+  if (error) throw error;
+
+  return {
+    ...data,
+    courts: data.event_courts?.map((ec: any) => ec.court) || [],
+    event_type: data.event_type || undefined,
+  };
+}
+
+export async function createEvent(
+  event: Omit<Event, 'id' | 'created_at' | 'courts' | 'signups' | 'event_type'>,
+  courtIds: string[]
+): Promise<Event> {
+  if (event.recurrence_rule) {
+    const startDate = new Date(event.start_at);
+    const endDate = new Date(event.end_at);
+    const duration = endDate.getTime() - startDate.getTime();
+
+    const timezone = await getFacilityTimezone();
+
+    const recurringDates = generateRecurringDates(
+      startDate,
+      endDate,
+      event.recurrence_rule,
+      timezone
+    );
+
+    const { data: parentEventData, error: parentError } = await supabase
+      .from('events')
+      .insert(event)
+      .select()
+      .single();
+
+    if (parentError) throw parentError;
+
+    if (courtIds.length > 0) {
+      const parentCourtMappings = courtIds.map(courtId => ({
+        event_id: parentEventData.id,
+        court_id: courtId,
+      }));
+
+      const { error: parentCourtsError } = await supabase
+        .from('event_courts')
+        .insert(parentCourtMappings);
+
+      if (parentCourtsError) throw parentCourtsError;
+    }
+
+    if (recurringDates.length > 1) {
+      const childEvents = recurringDates.slice(1).map(date => ({
+        ...event,
+        start_at: date.toISOString(),
+        end_at: new Date(date.getTime() + duration).toISOString(),
+        recurrence_rule: null,
+        parent_event_id: parentEventData.id,
+      }));
+
+      const { data: childEventsData, error: childEventsError } = await supabase
+        .from('events')
+        .insert(childEvents)
+        .select();
+
+      if (childEventsError) throw childEventsError;
+
+      if (courtIds.length > 0 && childEventsData) {
+        const allChildCourtMappings = childEventsData.flatMap(childEvent =>
+          courtIds.map(courtId => ({
+            event_id: childEvent.id,
+            court_id: courtId,
+          }))
+        );
+
+        const { error: childCourtsError } = await supabase
+          .from('event_courts')
+          .insert(allChildCourtMappings);
+
+        if (childCourtsError) throw childCourtsError;
+      }
+    }
+
+    return getEvent(parentEventData.id);
+  }
+
+  const { data: eventData, error: eventError } = await supabase
+    .from('events')
+    .insert(event)
+    .select()
+    .single();
+
+  if (eventError) throw eventError;
+
+  if (courtIds.length > 0) {
+    const courtMappings = courtIds.map(courtId => ({
+      event_id: eventData.id,
+      court_id: courtId,
+    }));
+
+    const { error: courtsError } = await supabase
+      .from('event_courts')
+      .insert(courtMappings);
+
+    if (courtsError) throw courtsError;
+  }
+
+  return getEvent(eventData.id);
+}
+
+export async function updateEvent(
+  id: string,
+  event: Partial<Event>,
+  courtIds?: string[]
+): Promise<Event> {
+  const { error: eventError } = await supabase
+    .from('events')
+    .update(event)
+    .eq('id', id);
+
+  if (eventError) throw eventError;
+
+  if (courtIds !== undefined) {
+    await supabase
+      .from('event_courts')
+      .delete()
+      .eq('event_id', id);
+
+    if (courtIds.length > 0) {
+      const courtMappings = courtIds.map(courtId => ({
+        event_id: id,
+        court_id: courtId,
+      }));
+
+      const { error: courtsError } = await supabase
+        .from('event_courts')
+        .insert(courtMappings);
+
+      if (courtsError) throw courtsError;
+    }
+  }
+
+  return getEvent(id);
+}
+
+export async function deleteEvent(id: string): Promise<void> {
+  const { error } = await supabase
+    .from('events')
+    .update({ status: 'cancelled' })
+    .eq('id', id);
+
+  if (error) throw error;
+}
+
+export async function deleteRecurringSeries(parentEventId: string): Promise<void> {
+  const { error } = await supabase
+    .from('events')
+    .update({ status: 'cancelled' })
+    .or(`id.eq.${parentEventId},parent_event_id.eq.${parentEventId}`);
+
+  if (error) throw error;
+}
+
+export async function getRecurringEvents(): Promise<Event[]> {
+  const { data, error } = await supabase
+    .from('events')
+    .select(`
+      *,
+      event_type:event_types(*),
+      event_courts(court_id, court:courts(*, location:locations(*))),
+      signups:event_signups(*)
+    `)
+    .not('recurrence_rule', 'is', null)
+    .eq('status', 'active')
+    .order('start_at');
+
+  if (error) throw error;
+
+  return (data || []).map((event: any) => ({
+    ...event,
+    courts: event.event_courts?.map((ec: any) => ec.court) || [],
+    event_type: event.event_type || undefined,
+  }));
+}
