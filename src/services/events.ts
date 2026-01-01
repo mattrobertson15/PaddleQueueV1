@@ -272,3 +272,63 @@ export async function getEventRoster(eventId: string): Promise<EventRosterMember
 
   return signupsWithProfiles;
 }
+
+export async function searchMembers(searchTerm: string): Promise<UserProfile[]> {
+  const { data, error } = await supabase
+    .from('user_profiles')
+    .select('*')
+    .ilike('full_name', `%${searchTerm}%`)
+    .order('full_name')
+    .limit(10);
+
+  if (error) throw error;
+  return data || [];
+}
+
+export async function addMemberToEvent(eventId: string, userId: string, userName: string): Promise<void> {
+  const { data: existing } = await supabase
+    .from('event_signups')
+    .select('id')
+    .eq('event_id', eventId)
+    .eq('user_id', userId)
+    .maybeSingle();
+
+  if (existing) {
+    throw new Error('This member is already signed up for this event');
+  }
+
+  const { error } = await supabase
+    .from('event_signups')
+    .insert({
+      event_id: eventId,
+      user_id: userId,
+      user_display_name: userName,
+    });
+
+  if (error) throw error;
+}
+
+export async function addGuestToEvent(eventId: string, guestName: string): Promise<void> {
+  if (!guestName.trim()) {
+    throw new Error('Guest name cannot be empty');
+  }
+
+  const { error } = await supabase
+    .from('event_signups')
+    .insert({
+      event_id: eventId,
+      user_id: null,
+      user_display_name: guestName.trim(),
+    });
+
+  if (error) throw error;
+}
+
+export async function removeSignupFromEvent(signupId: string): Promise<void> {
+  const { error } = await supabase
+    .from('event_signups')
+    .delete()
+    .eq('id', signupId);
+
+  if (error) throw error;
+}
