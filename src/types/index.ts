@@ -28,6 +28,7 @@ export interface EventType {
 export interface Reservation {
   id: string;
   court_id: string;
+  user_id?: string;
   user_display_name: string;
   start_at: string;
   end_at: string;
@@ -83,6 +84,7 @@ export interface EventCourt {
 export interface EventSignup {
   id: string;
   event_id: string;
+  user_id?: string;
   user_display_name: string;
   signed_up_at: string;
 }
@@ -158,6 +160,31 @@ export interface Coach {
   name: string;
   availability_hours: CoachAvailability[];
   status: 'active' | 'inactive';
+  created_at: string;
+  updated_at: string;
+}
+
+export interface UserProfile {
+  id: string;
+  full_name: string;
+  phone: string | null;
+  membership_type: 'member' | 'guest' | 'trial';
+  membership_expires_at: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface BookingPayment {
+  id: string;
+  user_id: string;
+  reservation_id: string | null;
+  event_id: string | null;
+  amount: number;
+  currency: string;
+  payment_method: 'cash' | 'card' | 'online' | 'comp';
+  payment_status: 'pending' | 'completed' | 'refunded' | 'failed';
+  transaction_id: string | null;
+  notes: string | null;
   created_at: string;
   updated_at: string;
 }
