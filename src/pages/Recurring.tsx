@@ -5,6 +5,8 @@ import toast from 'react-hot-toast';
 import Button from '../components/Button';
 import Modal from '../components/Modal';
 import { getRecurringEvents, deleteRecurringSeries } from '../services/events';
+import { getFacilityTimezone } from '../services/facilitySettings';
+import { parseDate, convertUTCToFacilityTime } from '../utils/date';
 import { Event } from '../types';
 
 export default function Recurring() {
@@ -12,6 +14,7 @@ export default function Recurring() {
   const [events, setEvents] = useState<Event[]>([]);
   const [loading, setLoading] = useState(true);
   const [selectedEvent, setSelectedEvent] = useState<Event | null>(null);
+  const [timezone, setTimezone] = useState<string>('');
 
   useEffect(() => {
     loadEvents();
@@ -20,8 +23,12 @@ export default function Recurring() {
   async function loadEvents() {
     try {
       setLoading(true);
-      const data = await getRecurringEvents();
+      const [data, tz] = await Promise.all([
+        getRecurringEvents(),
+        getFacilityTimezone(),
+      ]);
       setEvents(data);
+      setTimezone(tz);
     } catch (error) {
       console.error('Error loading recurring events:', error);
       toast.error('Failed to load recurring events');
@@ -70,10 +77,11 @@ export default function Recurring() {
   };
 
   const formatDateTime = (dateStr: string) => {
-    const date = new Date(dateStr);
+    const utcDate = parseDate(dateStr);
+    const localDate = timezone ? convertUTCToFacilityTime(utcDate, timezone) : utcDate;
     return {
-      date: date.toLocaleDateString(),
-      time: date.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }),
+      date: localDate.toLocaleDateString(),
+      time: localDate.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }),
     };
   };
 
@@ -183,14 +191,22 @@ export default function Recurring() {
             <div>
               <div className="text-sm font-medium text-gray-700">Start Time</div>
               <div className="mt-1">
-                {new Date(selectedEvent.start_at).toLocaleString()}
+                {(() => {
+                  const utcDate = parseDate(selectedEvent.start_at);
+                  const localDate = timezone ? convertUTCToFacilityTime(utcDate, timezone) : utcDate;
+                  return localDate.toLocaleString();
+                })()}
               </div>
             </div>
 
             <div>
               <div className="text-sm font-medium text-gray-700">End Time</div>
               <div className="mt-1">
-                {new Date(selectedEvent.end_at).toLocaleString()}
+                {(() => {
+                  const utcDate = parseDate(selectedEvent.end_at);
+                  const localDate = timezone ? convertUTCToFacilityTime(utcDate, timezone) : utcDate;
+                  return localDate.toLocaleString();
+                })()}
               </div>
             </div>
 
