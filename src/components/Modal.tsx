@@ -39,27 +39,25 @@ export default function Modal({ isOpen, onClose, title, children, size = 'md' }:
   };
 
   return (
-    <div className="fixed inset-0 z-50 overflow-y-auto">
-      <div className="flex items-center justify-center min-h-screen p-4">
-        <div
-          className="fixed inset-0 transition-opacity bg-gray-500 bg-opacity-75"
-          onClick={onClose}
-        />
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+      <div
+        className="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity"
+        onClick={onClose}
+      />
 
-        <div
-          ref={modalContentRef}
-          className={`relative bg-white rounded-lg shadow-xl transform transition-all w-full ${sizeClasses[size]} my-8`}
-        >
-          <div className="bg-white px-6 py-4 border-b border-gray-200">
-            <div className="flex items-center justify-between">
-              <h3 className="text-lg font-semibold text-gray-900">{title}</h3>
-              <Button variant="ghost" size="sm" onClick={onClose} className="p-1">
-                <X className="h-5 w-5" />
-              </Button>
-            </div>
+      <div
+        ref={modalContentRef}
+        className={`relative z-10 bg-white rounded-lg shadow-xl transform transition-all w-full ${sizeClasses[size]} max-h-[90vh] overflow-y-auto`}
+      >
+        <div className="bg-white px-6 py-4 border-b border-gray-200 sticky top-0 z-10">
+          <div className="flex items-center justify-between">
+            <h3 className="text-lg font-semibold text-gray-900">{title}</h3>
+            <Button variant="ghost" size="sm" onClick={onClose} className="p-1">
+              <X className="h-5 w-5" />
+            </Button>
           </div>
-          <div className="bg-white px-6 py-4">{children}</div>
         </div>
+        <div className="bg-white px-6 py-4">{children}</div>
       </div>
     </div>
   );
