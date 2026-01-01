@@ -168,6 +168,7 @@ export interface UserProfile {
   id: string;
   full_name: string;
   phone: string | null;
+  profile_photo_url: string | null;
   membership_type: 'member' | 'guest' | 'trial';
   membership_expires_at: string | null;
   is_staff: boolean;

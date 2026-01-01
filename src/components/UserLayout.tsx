@@ -74,7 +74,10 @@ export default function UserLayout() {
             <div className="flex items-center">
               {user && profile ? (
                 <div className="flex items-center gap-4">
-                  <span className="text-sm text-gray-700">
+                  <Link
+                    to="/profile"
+                    className="text-sm text-gray-700 hover:text-green-600 transition-colors"
+                  >
                     {profile.full_name}
                     {profile.membership_type === 'member' && (
                       <span className="ml-2 inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
@@ -86,7 +89,7 @@ export default function UserLayout() {
                         Staff
                       </span>
                     )}
-                  </span>
+                  </Link>
                   <button
                     onClick={handleSignOut}
                     className="inline-flex items-center px-3 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-green-600 hover:bg-green-700"

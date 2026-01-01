@@ -20,6 +20,7 @@ import StaffSignUp from './pages/StaffSignUp';
 import BrowseEvents from './pages/BrowseEvents';
 import BookCourt from './pages/BookCourt';
 import MyBookings from './pages/MyBookings';
+import Profile from './pages/Profile';
 
 function App() {
   return (
@@ -46,6 +47,7 @@ function App() {
             <Route path="browse-events" element={<BrowseEvents />} />
             <Route path="book-court" element={<BookCourt />} />
             <Route path="my-bookings" element={<MyBookings />} />
+            <Route path="profile" element={<Profile />} />
           </Route>
 
           <Route path="/login" element={<Login />} />
