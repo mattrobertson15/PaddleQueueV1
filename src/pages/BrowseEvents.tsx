@@ -74,6 +74,11 @@ export default function BrowseEvents() {
 
   const isEventFull = (event: Event) => getSpacesLeft(event) <= 0;
 
+  const isUserSignedUp = (event: Event) => {
+    if (!user) return false;
+    return event.signups?.some(signup => signup.user_id === user.id) || false;
+  };
+
   if (loading) {
     return (
       <div className="bg-white rounded-lg shadow p-12 text-center">
@@ -257,13 +262,22 @@ export default function BrowseEvents() {
               )}
 
               <div className="flex gap-2">
-                <Button
-                  onClick={() => handleSignUp(selectedEvent)}
-                  disabled={isEventFull(selectedEvent) || profile?.is_staff}
-                  className="flex-1"
-                >
-                  {isEventFull(selectedEvent) ? 'Event Full' : profile?.is_staff ? 'Sign Up Disabled for Staff' : 'Sign Up'}
-                </Button>
+                {isUserSignedUp(selectedEvent) ? (
+                  <button
+                    disabled
+                    className="flex-1 bg-red-600 text-white px-4 py-2 rounded-lg font-medium cursor-not-allowed opacity-75"
+                  >
+                    Booked
+                  </button>
+                ) : (
+                  <Button
+                    onClick={() => handleSignUp(selectedEvent)}
+                    disabled={isEventFull(selectedEvent) || profile?.is_staff}
+                    className="flex-1"
+                  >
+                    {isEventFull(selectedEvent) ? 'Event Full' : profile?.is_staff ? 'Sign Up Disabled for Staff' : 'Sign Up'}
+                  </Button>
+                )}
                 <Button variant="secondary" onClick={() => setSelectedEvent(null)} className="flex-1">
                   Cancel
                 </Button>
